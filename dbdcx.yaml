@@ -3,7 +3,7 @@ title: "U.S. Census Tracts"
 description: >
   The census tracts and block groups of the United States with their outlines, from TIGERweb of the U.S. Census
   Bureau.
-version: 0.0.1
+version: 0.0.2
 logo:
   light_theme: logo/light.svg
   dark_theme: logo/dark.svg
