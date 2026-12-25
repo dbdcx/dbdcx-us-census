@@ -1,0 +1,55 @@
+name: us-census
+title: "U.S. Census Tracts"
+description: >
+  The census tracts and block groups of the United States with their outlines, from TIGERweb of the U.S. Census
+  Bureau.
+version: 0.0.1
+logo:
+  light_theme: logo/light.svg
+  dark_theme: logo/dark.svg
+  monochrome: logo/monochrome.svg
+
+functions:
+  - name: census_tracts
+    kind: table
+    description: "Census tracts (TIGERweb, current)."
+    parameters:
+      - name: bbox
+        type: varchar
+      - name: where
+        type: varchar
+        optional: true
+      - name: page_size
+        type: bigint
+        optional: true
+
+  - name: census_block_groups
+    kind: table
+    description: "Census block groups (TIGERweb, current)."
+    parameters:
+      - name: bbox
+        type: varchar
+      - name: where
+        type: varchar
+        optional: true
+      - name: page_size
+        type: bigint
+        optional: true
+
+examples:
+  - title: "Census tracts (TIGERweb, current)"
+    description: The first 10 rows in a bounding box.
+    function: census_tracts
+    statements:
+      - |
+        SELECT *
+        FROM census_tracts('-90.35,32.20,-90.05,32.45')
+        LIMIT 10
+  - title: "Census block groups (TIGERweb, current)"
+    description: The first 10 rows in a bounding box.
+    function: census_block_groups
+    statements:
+      - |
+        SELECT *
+        FROM census_block_groups('-90.35,32.20,-90.05,32.45', page_size => 40)
+        LIMIT 10

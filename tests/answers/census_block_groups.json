@@ -1,0 +1,56 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 3804,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [-90.075, 32.419],
+      [-90.038, 32.387],
+      [-90.02, 32.422],
+      [-89.956, 32.417],
+      [-89.912, 32.47],
+      [-89.942, 32.513],
+      [-90.075, 32.419]
+     ]
+    ]
+   },
+   "properties": {
+    "GEOID": "281210202101",
+    "STATE": "28",
+    "COUNTY": "121",
+    "NAME": "Block Group 1",
+    "AREALAND": 43699633,
+    "AREAWATER": 52457528,
+    "OBJECTID": 3804
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 7089,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [-90.326, 32.351],
+      [-90.312, 32.348],
+      [-90.297, 32.362],
+      [-90.326, 32.351]
+     ]
+    ]
+   },
+   "properties": {
+    "GEOID": "280490103043",
+    "STATE": "28",
+    "COUNTY": "049",
+    "NAME": "Block Group 3",
+    "AREALAND": 1917546,
+    "AREAWATER": 9425,
+    "OBJECTID": 7089
+   }
+  }
+ ]
+}

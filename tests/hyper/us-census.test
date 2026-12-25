@@ -1,0 +1,14 @@
+# Hyper knows the columns of every function. No row is asked for, so no request is sent
+query N
+SELECT count(*) FROM (SELECT * FROM census_tracts('-90.35,32.20,-90.05,32.45') LIMIT 0)
+----
+0
+
+query N
+SELECT count(*) FROM (SELECT * FROM census_block_groups('-90.35,32.20,-90.05,32.45', page_size => 40) LIMIT 0)
+----
+0
+
+# No bbox
+statement error 42P13 user
+SELECT * FROM census_tracts('1,2,3')

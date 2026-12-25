@@ -1,0 +1,53 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 90,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [-90.237, 32.312],
+      [-90.208, 32.318],
+      [-90.225, 32.326],
+      [-90.237, 32.312]
+     ]
+    ]
+   },
+   "properties": {
+    "GEOID": "28049002100",
+    "STATE": "28",
+    "COUNTY": "049",
+    "NAME": "Census Tract 21",
+    "AREALAND": 3235016,
+    "AREAWATER": 19506,
+    "OBJECTID": 90
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 125,
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [-90.215, 32.295],
+      [-90.206, 32.286],
+      [-90.197, 32.297],
+      [-90.215, 32.295]
+     ]
+    ]
+   },
+   "properties": {
+    "GEOID": "28049011500",
+    "STATE": "28",
+    "COUNTY": "049",
+    "NAME": "Census Tract 115",
+    "AREALAND": 1878066,
+    "AREAWATER": 0,
+    "OBJECTID": 125
+   }
+  }
+ ]
+}
