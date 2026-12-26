@@ -16,12 +16,15 @@ functions:
     parameters:
       - name: bbox
         type: {name: array, element: double}
+        description: The area as ARRAY[west, south, east, north] in degrees of longitude and latitude.
       - name: where
         type: varchar
         optional: true
+        description: An ArcGIS WHERE clause, e.g. STATE = '28'. Without it, all features of the area.
       - name: page_size
         type: bigint
         optional: true
+        description: The features per request, at least 1. Without it, 1000.
 
   - name: census_block_groups
     kind: table
@@ -29,12 +32,15 @@ functions:
     parameters:
       - name: bbox
         type: {name: array, element: double}
+        description: The area as ARRAY[west, south, east, north] in degrees of longitude and latitude.
       - name: where
         type: varchar
         optional: true
+        description: An ArcGIS WHERE clause, e.g. STATE = '28'. Without it, all features of the area.
       - name: page_size
         type: bigint
         optional: true
+        description: The features per request, at least 1. Without it, 1000.
 
 examples:
   - title: "Census tracts (TIGERweb, current)"
