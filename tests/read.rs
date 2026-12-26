@@ -2,10 +2,11 @@
 //! the first two features of a query, with shortened geometries.
 
 use std::cell::RefCell;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 
 use dbdcx::arrow_array::cast::AsArray;
-use dbdcx::arrow_array::{Array, RecordBatch};
+use dbdcx::arrow_array::types::Float64Type;
+use dbdcx::arrow_array::{Array, ListArray, RecordBatch};
 use dbdcx_driver::{Argument, Call, Extension, Host, HttpRequest, HttpResponse, Kind, Output, Result};
 
 static EXTENSION: LazyLock<Extension> = LazyLock::new(|| {
@@ -48,8 +49,11 @@ fn file(name: &str) -> Vec<u8> {
     std::fs::read(format!("tests/answers/{name}")).unwrap()
 }
 
-fn text(text: &str) -> Argument {
-    Argument::Text(text.into())
+fn bbox(numbers: &[f64]) -> Argument {
+    let numbers = numbers.iter().copied().map(Some);
+    Argument::Constant(Arc::new(ListArray::from_iter_primitive::<Float64Type, _, _>([Some(
+        numbers,
+    )])))
 }
 
 fn run(function: &str, arguments: impl Into<Vec<Argument>>, host: &dyn Host) -> Result<Output> {
@@ -108,7 +112,7 @@ fn reads(function: &str, arguments: impl Into<Vec<Argument>>, url: &str, answer:
 fn reads_census_tracts() {
     reads(
         "census_tracts",
-        [text("-90.35,32.20,-90.05,32.45")],
+        [bbox(&[-90.35, 32.20, -90.05, 32.45])],
         "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/0/query",
         "census_tracts.json",
         &[
@@ -123,7 +127,11 @@ fn reads_census_tracts() {
 fn reads_census_block_groups() {
     reads(
         "census_block_groups",
-        [text("-90.35,32.20,-90.05,32.45"), Argument::Null, Argument::Integer(40)],
+        [
+            bbox(&[-90.35, 32.20, -90.05, 32.45]),
+            Argument::Null,
+            Argument::Integer(40),
+        ],
         "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/1/query",
         "census_block_groups.json",
         &[
@@ -146,7 +154,7 @@ fn offset(url: &str) -> u64 {
 
 #[test]
 fn reads_pages_until_one_is_not_full() {
-    let arguments = |size| [text("0,0,1,1"), Argument::Null, Argument::Integer(size)];
+    let arguments = |size| [bbox(&[0.0, 0.0, 1.0, 1.0]), Argument::Null, Argument::Integer(size)];
     let source = Source::new(|request, _| match offset(&request.url) {
         // Behind the end, the server fails
         offset if offset > 250 => respond(400, "behind the end"),
@@ -183,11 +191,14 @@ fn reads_pages_until_one_is_not_full() {
 #[test]
 fn checks_arguments_without_requests() {
     let source = Source::new(|_, _| panic!("a request"));
-    let bbox = error("census_tracts", [text("1,2,3")], &source);
-    assert!(bbox.contains("bbox must be 'west,south,east,north'"), "{bbox}");
+    let message = error("census_tracts", [bbox(&[1.0, 2.0, 3.0])], &source);
+    assert!(
+        message.contains("bbox must be ARRAY[west, south, east, north]"),
+        "{message}"
+    );
     let size = error(
         "census_tracts",
-        [text("0,0,1,1"), Argument::Null, Argument::Integer(0)],
+        [bbox(&[0.0, 0.0, 1.0, 1.0]), Argument::Null, Argument::Integer(0)],
         &source,
     );
     assert!(size.contains("page_size must be at least 1"), "{size}");
@@ -196,7 +207,7 @@ fn checks_arguments_without_requests() {
 #[test]
 fn errors_with_the_status_200_fail() {
     let source = Source::new(|_, _| respond(200, r#"{"error": {"code": 400, "message": "Cannot perform query"}}"#));
-    let message = error("census_tracts", [text("0,0,1,1")], &source);
+    let message = error("census_tracts", [bbox(&[0.0, 0.0, 1.0, 1.0])], &source);
     assert!(message.contains("Cannot perform query"), "{message}");
 }
 
@@ -206,12 +217,12 @@ fn retries_when_the_server_fails() {
         0 | 1 => respond(503, "busy"),
         _ => respond(200, file("census_tracts.json")),
     });
-    run("census_tracts", [text("-90.35,32.20,-90.05,32.45")], &source).unwrap();
+    run("census_tracts", [bbox(&[-90.35, 32.20, -90.05, 32.45])], &source).unwrap();
     let source = Source::new(|_, _| respond(503, "busy"));
-    let message = error("census_tracts", [text("-90.35,32.20,-90.05,32.45")], &source);
+    let message = error("census_tracts", [bbox(&[-90.35, 32.20, -90.05, 32.45])], &source);
     assert!(message.contains("HTTP 503") && message.contains("busy"), "{message}");
     assert_eq!(source.requests.borrow().len(), 3);
     let source = Source::new(|_, _| respond(404, "gone"));
-    assert!(error("census_tracts", [text("-90.35,32.20,-90.05,32.45")], &source).contains("HTTP 404"));
+    assert!(error("census_tracts", [bbox(&[-90.35, 32.20, -90.05, 32.45])], &source).contains("HTTP 404"));
     assert_eq!(source.requests.borrow().len(), 1);
 }

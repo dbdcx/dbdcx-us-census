@@ -12,7 +12,7 @@ A [dbdcx](https://github.com/dbdcx/dbdc-extension-sdk) extension. The census tra
 States with their outlines, from TIGERweb of the U.S. Census Bureau. [More](docs/us-census.md).
 
 ```sql
-SELECT * FROM census_tracts('-90.35,32.20,-90.05,32.45') LIMIT 10
+SELECT * FROM census_tracts(ARRAY[-90.35, 32.20, -90.05, 32.45]) LIMIT 10
 ```
 
 ```sh

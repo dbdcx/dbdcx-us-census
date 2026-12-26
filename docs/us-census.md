@@ -27,12 +27,12 @@ The host has to grant the functions the origin `https://tigerweb.geo.census.gov`
 `census_tracts(bbox, where => …, page_size => …)`: Census tracts (TIGERweb, current).
 
 ```sql
-SELECT * FROM census_tracts('-90.35,32.20,-90.05,32.45') LIMIT 10
+SELECT * FROM census_tracts(ARRAY[-90.35, 32.20, -90.05, 32.45]) LIMIT 10
 ```
 
 | Argument | Type | Default | |
 | --- | --- | --- | --- |
-| `bbox` | varchar | required | west,south,east,north in EPSG:4326 |
+| `bbox` | double[] | required | `ARRAY[west, south, east, north]` in EPSG:4326 |
 | `where` | varchar |  | ArcGIS WHERE clause, e.g. STATE = '28' |
 | `page_size` | bigint | 1000 | features per request; at least 1 |
 
@@ -51,12 +51,12 @@ SELECT * FROM census_tracts('-90.35,32.20,-90.05,32.45') LIMIT 10
 `census_block_groups(bbox, where => …, page_size => …)`: Census block groups (TIGERweb, current).
 
 ```sql
-SELECT * FROM census_block_groups('-90.35,32.20,-90.05,32.45', page_size => 40) LIMIT 10
+SELECT * FROM census_block_groups(ARRAY[-90.35, 32.20, -90.05, 32.45], page_size => 40) LIMIT 10
 ```
 
 | Argument | Type | Default | |
 | --- | --- | --- | --- |
-| `bbox` | varchar | required | west,south,east,north in EPSG:4326 |
+| `bbox` | double[] | required | `ARRAY[west, south, east, north]` in EPSG:4326 |
 | `where` | varchar |  | ArcGIS WHERE clause, e.g. STATE = '28' |
 | `page_size` | bigint | 1000 | features per request; at least 1 |
 
